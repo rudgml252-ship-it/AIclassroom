@@ -319,6 +319,8 @@ body.night #hint{background:rgba(255,255,255,.12)}
         <div class="tool"><i style="background:#2f9e55">●</i><div>AI 스마트 바둑판<span>AI 대국 · 오목</span></div></div>
         <div class="tool"><i style="background:#6b5bd6">◐</i><div>XR 안경<span>확장현실 체험</span></div></div>
         <div class="tool"><i style="background:#7c5ce0">✦</i><div>AI·코딩 도서<span>북트리 큐레이션</span></div></div>
+        <div class="tool"><i style="background:#1f9d8f">🐕</i><div>로보독<span>피지컬 AI · 군무</span></div></div>
+        <div class="tool"><i style="background:#2c49b8">🚗</i><div>자율주행 로봇<span>라인 트랙 · 신호 인식</span></div></div>
       </div>
     </section>
 
@@ -1240,7 +1242,7 @@ function buildFlex() {
     }
   });
   // 테이블 위에 펼쳐 둔 책 2권
-  [[3.05, 2.6, .25, 0], [3.35, 3.1, -.2, 4]].forEach(([x, z, ry, bi]) => {
+  [[2.64, 2.33, .12, 0], [2.64, 3.42, -.1, 4]].forEach(([x, z, ry, bi]) => {
     const g = new THREE.Group(); g.position.set(x, .75, z); g.rotation.y = ry; bookG.add(g);
     const cover = new THREE.Mesh(new THREE.BoxGeometry(.2, .022, .28), [M(0xf6f3ea), M(0xf6f3ea), stdTex(covers[bi], { roughness: .5 }), M(0xf6f3ea), M(0xf6f3ea), M(0xf6f3ea)]);
     cover.position.y = .011; cover.castShadow = true; g.add(cover);
@@ -1302,11 +1304,11 @@ function setMode(id, instant = false) {
   MODS.forEach((m, i) => { const [x, z, r] = L.mods[i]; tgt.push({ o: m, x, z, r, s: 1 }); });
   CHAIRS.forEach((c, i) => { const ch = L.chairs[i]; tgt.push(ch ? { o: c, x: ch[0], z: ch[1], r: ch[2], s: 1 } : { o: c, x: c.position.x, z: c.position.z, r: c.rotation.y, s: .001 }); });
   const ex = id === 'exhibit';
-  if (!ex) { bookG.visible = false; toolsG.visible = false; }
-  const fin = () => { bookG.visible = ex; toolsG.visible = ex; };
+  if (!ex) { bookG.visible = false; toolsG.visible = false; if (physG) physG.visible = false; }
+  const fin = () => { bookG.visible = ex; toolsG.visible = ex; if (physG) physG.visible = ex; };
   if (instant) { tgt.forEach(t => { t.o.position.set(t.x, 0, t.z); t.o.rotation.y = t.r; t.o.scale.setScalar(t.s); t.o.visible = t.s > .01; }); fin(); }
   else modeAnim = { s: performance.now(), d: 1100, fin, items: tgt.map(t => { const hid = t.o.scale.x < .01; return { ...t, x0: hid ? t.x : t.o.position.x, z0: hid ? t.z : t.o.position.z, r0: hid ? t.r : t.o.rotation.y, s0: t.o.scale.x }; }) };
-  HS.forEach(h => { if (h.id === 'aitools' || h.id === 'books') h.hidden = !ex; });
+  HS.forEach(h => { if (h.id === 'aitools' || h.id === 'books' || h.id === 'physical') h.hidden = !ex; });
   if (drawFlexMini) drawFlexMini();
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === id));
   const mi = document.getElementById('modeInfo');
@@ -1410,6 +1412,10 @@ const HS = [
     specs: [['교구', '5종 + 사용 설명 포스터'], ['목록', '드론 · 반려 로봇 · AI 스피커'], ['', '스마트 바둑판 · XR 안경']],
     desc: '교구마다 “사용 방법 · 유의사항” 포스터가 함께 놓여 있어서 학생 스스로 읽고 체험할 수 있어요. 체험 전시 모드에서 보여요.', src: ['ph'],
     view: { p: [6.3, 1.9, 7.0], t: [3.75, .75, 4.95] } },
+  { id: 'physical', name: '피지컬 AI 체험존', cat: '로보독 · 자율주행', color: '#1f9d8f', pos: [1.125, 1.05, 5.45],
+    specs: [['위치', '후면 전자칠판 ↔ 테이블 사이 바닥'], ['구성', '로보독 3대 · 자율주행 로봇카'], ['체험', '로보독 군무 · 신호 보고 멈추기']],
+    desc: '후면 전자칠판과 테이블 사이 바닥에 로보독 아레나 매트를 깔았어요. 로보독 3대가 컬러 링을 따라 대형을 맞춰 걷다가 군무를 춰요. 옆 메이커 테이블 위 트랙에서는 자율주행 로봇카가 신호를 보고 멈췄다 달려요.', src: ['nw'],
+    view: { p: [4.1, 2.5, 6.9], t: [1.05, .15, 5.15] } },
   { id: 'seats', name: '학생석 30석', cat: '강의 · 학습', color: '#2c49b8', pos: [10.4, 1.3, 3.78],
     specs: [['배치', '2인 1조 × 3열 × 5줄'], ['방향', '동측 98인치 전자칠판'], ['통로', '모둠 사이 약 0.5m']],
     desc: '두 책상을 붙인 모둠이 3열 5줄로 반듯하게 놓여 있어요. 사진을 보고 추정한 배치라 실제 줄 간격과 조금 다를 수 있어요.', src: ['ph'],
@@ -1443,7 +1449,7 @@ const HS = [
     desc: '복도 끝 기자재실 벽에 커다란 “AI” 입체 문자를 세우고, 레드 LED 라인이 교실 벽까지 이어져요. 실제 사진이 없어서 공사 디자인 시안을 따라 만들었어요.', src: ['dw', 'ds'],
     view: { p: [12.5, 1.6, 9.6], t: [AIX, 1.35, 8.7] } },
 ];
-const SRC = { dw: ['dw', '도면 근거'], ph: ['ph', '사진 근거'], ds: ['ds', '디자인 시안'] };
+const SRC = { dw: ['dw', '도면 근거'], ph: ['ph', '사진 근거'], ds: ['ds', '디자인 시안'], nw: ['ds', '새 체험존 제안'] };
 
 const VIEWS = [
   { id: 'bird', name: '조감도', p: [W / 2 + 4.5, 12.5, CZ1 + 8.5], t: [W / 2 - 2.6, 0, D / 2 + 1.2], ic: '<path d="M2 11l8-5 8 5-8 5z"/><path d="M2 11v3l8 5 8-5v-3"/>' },
@@ -1486,7 +1492,7 @@ function select(i) {
   $('iSpecs').innerHTML = h.specs.map(([k, v]) => `<div class="spec"><dt>${k || '&nbsp;'}</dt><dd>${v}</dd></div>`).join('');
   $('iDesc').textContent = h.desc;
   $('iSrc').innerHTML = h.src.map(s => `<span class="${SRC[s][0]}">${SRC[s][1]}</span>`).join('');
-  $('iExtra').innerHTML = h.id === 'board98' ? `<div class="scrlb">화면 바꾸기</div><div class="scrs">${scrChips()}</div>` : h.id === 'aitools' ? gadButtons() : h.id === 'seats' ? `<button class="bigbtn" id="iSeatBtn"><span>🪑</span>좌석 배치도 · 자리 지정<em>명단 입력 → 랜덤 배정 → 인쇄</em></button>` : ''; bindScr($('iExtra')); bindGad($('iExtra')); if ($('iSeatBtn')) $('iSeatBtn').onclick = openSeatModal;
+  $('iExtra').innerHTML = h.id === 'board98' ? `<div class="scrlb">화면 바꾸기</div><div class="scrs">${scrChips()}</div>` : h.id === 'aitools' ? gadButtons() : h.id === 'physical' ? phyButtons() : h.id === 'seats' ? `<button class="bigbtn" id="iSeatBtn"><span>🪑</span>좌석 배치도 · 자리 지정<em>명단 입력 → 랜덤 배정 → 인쇄</em></button>` : ''; bindScr($('iExtra')); bindGad($('iExtra')); if ($('iSeatBtn')) $('iSeatBtn').onclick = openSeatModal;
   info.classList.remove('hidden');
   flyTo(h.view.p, h.view.t);
   G.ring.visible = true; G.ring.position.set(h.pos[0], (h.id === 'stage' ? .71 : .02), Math.min(h.pos[2], h.id === 'square' || h.id === 'storage' ? h.pos[2] + .6 : D - .5));
@@ -1648,8 +1654,8 @@ function animate() {
   const now = performance.now(), dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
   if (walk) stepWalk(dt);
   else { if (fly) { const k = Math.min(1, (now - fly.s) / fly.d), e = ease(k); camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (k >= 1) fly = null; } controls.update(); }
-  if (simPlaying) { setSim(simTime + dt * simSpeed, false); if (simTime >= 1170) { simPlaying = false; $('tbPlay').textContent = '▶'; $('tbPlay').classList.remove('on'); } }
-  stepSim(dt); stepStudents(dt, now); stepSeatAnim(now); stepGadgets(now); stepXR(now);
+  if (simPlaying) { const walking = STU.some(st => st.path && st.g.visible); const phN = phaseAt(simTime)[1]; setSim(simTime + dt * (walking ? Math.min(simSpeed, (phN === 'arrive' || phN === 'leave') ? 1.5 : .45) : simSpeed), false); if (simTime >= 1170) { simPlaying = false; $('tbPlay').textContent = '▶'; $('tbPlay').classList.remove('on'); } }
+  stepSim(dt); stepStudents(dt, now); stepSeatAnim(now); stepGadgets(now); stepPhysical(now, dt); stepXR(now);
   if (G.ring.visible) { const s = 1 + Math.sin(now / 300) * .12; G.ring.scale.set(s, s, s); G.ring.material.opacity = .55 + Math.sin(now / 300) * .25; }
   stepModeAnim(now); updateVisibility(); updateMinimap();
   if (frame++ % 6 === 0) updateOcclusion();
@@ -1663,7 +1669,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
    ========================================================= */
 const BR = { blue: '#2c49b8', coral: '#ff5a3c', mustard: '#d4a12a', teal: '#1f9d8f', violet: '#7c5ce0', slate: '#3b4a6b', ink: '#15192a' };
 const PALMAP = { board98: BR.blue, glass: BR.blue, west: BR.blue, peg: BR.slate, white: BR.slate, history: BR.slate, stage: BR.violet,
-  pc: BR.teal, seats: BR.teal, teacher: BR.ink, maker: BR.mustard, books: BR.mustard, aitools: BR.coral, windows: BR.slate, ceiling: BR.slate, storage: BR.slate, square: BR.coral };
+  pc: BR.teal, seats: BR.teal, teacher: BR.ink, maker: BR.mustard, books: BR.mustard, aitools: BR.coral, physical: BR.teal, windows: BR.slate, ceiling: BR.slate, storage: BR.slate, square: BR.coral };
 HS.forEach(h => { if (PALMAP[h.id]) h.color = PALMAP[h.id]; });
 const seatsHS = HS.find(h => h.id === 'seats');
 if (seatsHS) { seatsHS.specs = [['배치', '강의식 · 4인 모둠 · 6인 모둠'], ['방향', '모드에 따라 자동 회전'], ['기능', '좌석 배치도 출력 · 자리 지정']]; seatsHS.desc = '학생 책상 30개를 강의식, 4인 모둠, 6인 모둠으로 바꿔 볼 수 있어요. 메뉴의 “좌석 배치도 · 자리 지정”에서 명단을 넣으면 자리를 정하고 인쇄할 수 있어요.'; }
@@ -1854,6 +1860,9 @@ function triggerGadget(k) {
   if (k === 'doll') { GA.doll = { t0: now }; const b = GZ.bubbles.doll; b.el.textContent = DOLL_TALK[Math.floor(Math.random() * DOLL_TALK.length)]; }
   if (k === 'baduk') GA.baduk = { t0: now };
   if (k === 'xr') setXR(!xrOn);
+  if (k === 'dogs') PHY.dogT0 = now - 8600;
+  if (k === 'car') PHY.driving = !PHY.driving;
+  if (k === 'light') { PHY.lightForce = lightState(now) === 'green' ? 'red' : 'green'; clearTimeout(PHY.lt); PHY.lt = setTimeout(() => { PHY.lightForce = null; PHY.lightT0 = performance.now(); }, 5000); }
 }
 function stepGadgets(now) {
   if (GA.drone && GZ.drone) {
@@ -1884,6 +1893,8 @@ function stepGadgets(now) {
 }
 let xrOn = false; const xrCards = [];
 const XR_ITEMS = [
+  [1.125, .75, 5.45, '🐕', '로보독 3대', '대형 맞춤 · 배터리 81%'],
+  [4.15, 1.15, 2.875, '🚗', '자율주행 로봇', '{car} · 라이다 스캔 중'],
   [14.6, 1.75, 1.3, '👩‍🏫', '교사석', '출석 {att} / 30 · 지각 1'],
   [W - .35, 2.62, D / 2, '🖥', '98인치 전자칠판', '수업 중 · 남은 시간 {timer}'],
   [10.0, 2.35, .45, '🌤', '창호 · 블라인드', '실외 12°C · 미세먼지 좋음'],
@@ -1923,7 +1934,7 @@ function stepXR(now) {
   G.xr.children.forEach(c => { if (c.userData.pulse !== undefined) { const s = 1 + ((now / 900 + c.userData.pulse) % 1) * 1.6; c.scale.set(s, s, s); c.material.opacity = .9 - ((now / 900 + c.userData.pulse) % 1) * .8; c.lookAt(camera.position.clone().sub(OFF)); } });
   if (frame % 20 === 0) {
     const left = Math.max(0, 45 * 60 - Math.floor(now / 1000) % (45 * 60)); const mm = String(Math.floor(left / 60) % 60).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
-    const vals = { att: Math.min(30, STU.filter(s => s.g.visible).length || 28), timer: `${mm}:${ss}`, temp: (22.6 + Math.sin(now / 9000) * .4).toFixed(1), bat: 76 - Math.floor(now / 60000) % 20, db: 40 + Math.round(Math.sin(now / 1700) * 3 + 2), focus: 82 + Math.round(Math.sin(now / 5000) * 6) };
+    const vals = { car: PHY.carState, att: Math.min(30, STU.filter(s => s.g.visible).length || 28), timer: `${mm}:${ss}`, temp: (22.6 + Math.sin(now / 9000) * .4).toFixed(1), bat: 76 - Math.floor(now / 60000) % 20, db: 40 + Math.round(Math.sin(now / 1700) * 3 + 2), focus: 82 + Math.round(Math.sin(now / 5000) * 6) };
     xrCards.forEach(o => { const el = o.element; el.querySelector('span').textContent = el.dataset.tpl.replace(/\{(\w+)\}/g, (_, k) => vals[k]); });
   }
 }
@@ -2030,8 +2041,10 @@ function makeStudent(i) {
 }
 const stageH = (x, z) => (x >= -.1 && z >= -.1 && z < D) ? (x + z < 3.1 ? .7 : x + z < 3.75 ? .35 : 0) : 0;
 const CORR_END = [16.2, 9.25];
-const LOUNGE = [[.62, .6, P2, 'floor', 1], [.62, 1.1, P2, 'floor', 1], [.62, 1.6, P2, 'floor', 1], [.62, 2.1, P2, 'floor', 1], [1.32, .85, -P2, 'floor', 0], [1.32, 1.55, -P2, 'floor', 0]];
-const TOOLSPOTS = [[2.65, 6.05, Math.PI, 'look'], [3.85, 6.05, Math.PI, 'look'], [4.65, 6.05, Math.PI, 'look']];
+const LOUNGE = [[.62, .6, P2, 'floor', 1], [.62, 1.1, P2, 'floor', 1], [.62, 1.6, P2, 'floor', 1], [.62, 2.1, P2, 'floor', 1], [1.32, .85, -P2, 'floor', 0], [1.32, 1.55, -P2, 'floor', 0],
+  [2.3, .7, Math.PI / 4, 'edge', 1, .25], [1.9, 1.1, Math.PI / 4, 'edge', 0, .25], [1.0, 2.0, Math.PI / 4, 'edge', 1, .25]];
+const SITTING = new Set(['sit', 'type', 'listen', 'chat', 'raise', 'floor', 'edge']);
+const TOOLSPOTS = [[2.65, 6.05, Math.PI, 'look'], [3.85, 6.05, Math.PI, 'look'], [2.1, 6.4, -2.34, 'look']];
 const BOOKSPOT = [[1.85, 2.95, P2, 'read']];
 function activeCount() { return roster.length ? Math.min(roster.length, NS_MAX) : NS_DEFAULT; }
 function seatIdx(s) { const a = assign[s.i]; return (a !== undefined && a < 30) ? a : s.i; }
@@ -2049,12 +2062,12 @@ function pathCorrToSeat(s) {
 function pathSeatToSpot(s, spot, kind) {
   const p = seatPts(s);
   const a = [[p.c.x, p.c.z], p.ap, [p.ap[0], p.az], [7.42, p.az], [7.42, 6.5]];
-  if (kind === 'lounge') a.push([1.6, 6.5], [1.6, 3.2], [1.95, 2.2], [1.55, 1.75], [1.1, 1.3]);
-  else if (kind === 'book') a.push([1.6, 6.5], [1.6, 3.0]);
+  if (kind === 'lounge') a.push([2.12, 6.5], [2.12, 3.2], [1.95, 2.2], [1.55, 1.75], [1.1, 1.3]);
+  else if (kind === 'book') a.push([2.12, 6.5], [2.12, 3.0]);
   else a.push([spot[0], 6.5]);
   a.push([spot[0], spot[1]]); return a;
 }
-function walkTo(s, pts, onArrive) { s.path = pts.map(p => [p[0], p[1]]); s.pi = 0; s.onArrive = onArrive; s.g.visible = true; s.lap.visible = false; }
+function walkTo(s, pts, onArrive) { const sat = SITTING.has(s.poseT) && s.where !== 'away'; s.path = pts.map(p => [p[0], p[1]]); s.pi = 0; s.onArrive = onArrive; s.g.visible = true; s.lap.visible = false; s.yOv = null; s.seq = null; s.standUntil = sat ? performance.now() + 650 : 0; }
 function placeAt(s, x, z, psi) { s.g.position.set(x, stageH(x, z), z); s.y = s.g.position.y; s.yaw = psi; s.g.rotation.y = psi; }
 function placeAtSeat(s, keepPose) {
   const p = seatPts(s); placeAt(s, p.c.x, p.c.z, p.psi); s.where = 'seat'; s.path = null; s.g.visible = true;
@@ -2069,9 +2082,9 @@ function seatedPose(s, ph) {
 }
 function assignRoles() {
   const n = activeCount(); const movers = []; for (let i = 0; i < n; i++) movers.push(i);
-  const order = [1, 4, 7, 10, 13, 16, 2, 8, 14, 5].filter(i => i < n);
+  const order = [1, 4, 7, 10, 13, 16, 19, 22, 11, 2, 8, 14, 5].filter(i => i < n);
   STU.forEach(s => { s.role = null; s.spot = null; });
-  order.forEach((i, k) => { const s = STU[i]; if (k < 6) { s.role = 'lounge'; s.spot = LOUNGE[k]; } else if (k < 9) { s.role = 'tools'; s.spot = TOOLSPOTS[k - 6]; } else { s.role = 'book'; s.spot = BOOKSPOT[0]; } });
+  order.forEach((i, k) => { const s = STU[i]; if (k < 9) { s.role = 'lounge'; s.spot = LOUNGE[k]; } else if (k < 12) { s.role = 'tools'; s.spot = TOOLSPOTS[k - 9]; } else { s.role = 'book'; s.spot = BOOKSPOT[0]; } });
 }
 function resolveInstant(t) {
   const ph = phaseAt(t)[1], n = activeCount();
@@ -2080,7 +2093,7 @@ function resolveInstant(t) {
     s.path = null;
     if (i >= n || !state.students || ph === 'empty') { s.g.visible = false; s.lap.visible = false; s.where = 'away'; return; }
     if ((ph === 'arrive' && t < s.spawnAt + 1.2) || (ph === 'leave' && t > s.leaveAt)) { s.g.visible = false; s.lap.visible = false; s.where = 'away'; return; }
-    if (ph === 'break' && s.role) { placeAt(s, s.spot[0], s.spot[1], s.spot[2]); s.where = 'spot'; s.g.visible = true; s.poseT = s.spot[3]; s.lapMode = s.spot[4] ? 'lap' : 'desk'; s.lidT = 1.9; return; }
+    if (ph === 'break' && s.role) { placeAt(s, s.spot[0], s.spot[1], s.spot[2]); s.yOv = s.spot[5] ?? null; s.y = s.yOv ?? s.y; s.g.position.y = s.y; s.where = 'spot'; s.g.visible = true; s.poseT = s.spot[3]; s.lapMode = s.spot[4] ? 'lap' : 'desk'; s.lidT = 1.9; return; }
     placeAtSeat(s); s.poseT = seatedPose(s, ph); s.lapMode = 'desk'; s.lidT = (ph === 'arrive' || ph === 'leave') ? 0 : 1.9;
   });
   STU.forEach(s => { s.lidA = s.lidT; snapPose(s); });
@@ -2094,7 +2107,7 @@ function onPhase(ph) {
     if (ph === 'prep' || ph === 'class1') { if (s.where === 'seat') { s.poseT = seatedPose(s, ph); s.lidT = 1.9; } }
     if (ph === 'break') {
       if (s.where !== 'seat') return;
-      if (s.role) { const kind = s.role; s.where = 'toSpot'; s.lapMode = s.spot[4] ? 'carry' : 'desk'; s.lidT = s.spot[4] ? 0 : 1.9; walkTo(s, pathSeatToSpot(s, s.spot, kind), () => { s.where = 'spot'; s.poseT = s.spot[3]; placeAt(s, s.spot[0], s.spot[1], s.spot[2]); if (s.spot[4]) { s.lapMode = 'lap'; s.lidT = 1.9; } if (kind === 'tools') { triggerGadget('drone'); triggerGadget('pets'); } if (kind === 'book') { } }); }
+      if (s.role) { const kind = s.role; s.where = 'toSpot'; s.lapMode = s.spot[4] ? 'carry' : 'desk'; s.lidT = s.spot[4] ? 0 : 1.9; walkTo(s, pathSeatToSpot(s, s.spot, kind), () => { s.where = 'spot'; s.poseT = s.spot[3]; placeAt(s, s.spot[0], s.spot[1], s.spot[2]); s.yOv = s.spot[5] ?? null; if (s.spot[4]) { s.lapMode = 'lap'; s.lidT = 1.9; } if (kind === 'tools') { triggerGadget('drone'); triggerGadget('pets'); if (s.spot[1] > 6.3) triggerGadget('dogs'); } if (kind === 'book') { } }); }
       else s.poseT = 'chat';
     }
     if (ph === 'class2') {
@@ -2126,11 +2139,15 @@ const POSES = {
   listen: { hy: .47, th: [-1.5, -1.5], kn: [1.5, 1.5], sh: [[-.55, .2], [-.55, -.2]], el: [-1.2, -1.2], sp: .05, nk: -.05 },
   raise: { hy: .47, th: [-1.5, -1.5], kn: [1.5, 1.5], sh: [[-.55, .2], [-3.0, -.15]], el: [-1.2, -.1], sp: 0, nk: -.12 },
   chat: { hy: .47, th: [-1.5, -1.5], kn: [1.5, 1.5], sh: [[-.2, .15], [-.4, -.1]], el: [-.9, -.7], sp: -.06, nk: 0 },
+  crouch: { hy: .3, th: [-1.15, -1.15], kn: [1.75, 1.75], sh: [[-.55, .18], [-.55, -.18]], el: [-.5, -.5], sp: .3, nk: .12 },
+  edge: { hy: .47, th: [-1.45, -1.45], kn: [1.35, 1.6], sh: [[-.75, .15], [-.75, -.15]], el: [-.65, -.65], sp: .08, nk: .3 },
   floor: { hy: .07, th: [-1.45, -1.45], kn: [.25, .35], sh: [[-.8, .15], [-.8, -.15]], el: [-.6, -.6], sp: .05, nk: .32 },
   look: { hy: .47, th: [0, 0], kn: [0, 0], sh: [[-.15, .1], [-1.1, -.05]], el: [-.2, -.2], sp: .12, nk: .35 },
   read: { hy: .47, th: [0, 0], kn: [0, 0], sh: [[-1.05, .25], [-1.05, -.25]], el: [-1.3, -1.3], sp: .06, nk: .4 },
 };
 function poseTargets(s, now) {
+  if (s.seq && now < s.seq.until) return poseTargets({ ...s, seq: null, pose: s.seq.pose }, now);
+  if (s.path && now < (s.standUntil || 0)) return poseTargets({ ...s, path: null, pose: now < s.standUntil - 330 ? 'crouch' : 'stand' }, now);
   const P = POSES[s.pose] || POSES.stand, t = now / 1000 + s.i;
   const J = { hy: P.hy, th: [...P.th], kn: [...P.kn], sh: P.sh.map(a => [...a]), el: [...P.el], sp: P.sp, nk: P.nk, ny: 0 };
   if (s.pose === 'walk') { const w = s.walkT * 9; J.th = [Math.sin(w) * .55, -Math.sin(w) * .55]; J.kn = [Math.max(0, Math.sin(w + 1.6)) * .6, Math.max(0, -Math.sin(w + 1.6)) * .6]; J.sh = [[-Math.sin(w) * .5, .06], [Math.sin(w) * .5, -.06]]; J.el = [-.35, -.35]; J.hy = .47 + Math.abs(Math.sin(w)) * .018; J.sp = .05; }
@@ -2153,18 +2170,20 @@ function stepStudents(dtReal, now) {
   const spd = 1.25 * THREE.MathUtils.clamp(simSpeed / 2.5, 1, 3.2);
   STU.forEach(s => {
     if (!s.g.visible) { s.lap.visible = false; return; }
-    if (s.path) {
+    if (s.path && now < (s.standUntil || 0)) { s.pose = 'stand'; }
+    else if (s.path) {
       s.pose = 'walk'; s.walkT += dtReal * spd / 1.25;
       let step = spd * dtReal;
       while (step > 0 && s.path) {
         const tgt = s.path[s.pi], px = s.g.position.x, pz = s.g.position.z, dx = tgt[0] - px, dz = tgt[1] - pz, d = Math.hypot(dx, dz);
-        if (d <= step) { s.g.position.x = tgt[0]; s.g.position.z = tgt[1]; step -= d; s.pi++; if (s.pi >= s.path.length) { s.path = null; const cb = s.onArrive; s.onArrive = null; s.pose = s.poseT; cb && cb(); } }
+        if (d <= step) { s.g.position.x = tgt[0]; s.g.position.z = tgt[1]; step -= d; s.pi++; if (s.pi >= s.path.length) { s.path = null; const cb = s.onArrive; s.onArrive = null; s.pose = s.poseT; cb && cb(); if (SITTING.has(s.poseT)) { s.seq = { pose: 'crouch', until: now + 520 }; s.seqEnd = now + 1400; } } }
         else { s.g.position.x += dx / d * step; s.g.position.z += dz / d * step; step = 0; const ty = Math.atan2(dx, dz); let dy = ty - s.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); s.yaw += dy * Math.min(1, dtReal * 10); }
       }
       if (s.path) s.g.rotation.y = s.yaw;
     } else { s.pose = s.poseT; let dy = s.yaw - s.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); s.g.rotation.y += dy * Math.min(1, dtReal * 8); }
-    const ty = stageH(s.g.position.x, s.g.position.z); s.y += (ty - s.y) * Math.min(1, dtReal * 12); s.g.position.y = s.y;
-    applyJ(s, poseTargets(s, now), Math.min(1, dtReal * 10));
+    const ty = (s.yOv != null && !s.path) ? s.yOv : stageH(s.g.position.x, s.g.position.z); s.y += (ty - s.y) * Math.min(1, dtReal * (s.yOv != null ? 4 : 12)); s.g.position.y = s.y;
+    const slow = (s.seqEnd && now < s.seqEnd) || (s.path && now < (s.standUntil || 0));
+    applyJ(s, poseTargets(s, now), Math.min(1, dtReal * (slow ? 5 : s.path ? 12 : 9)));
     // 노트북
     s.lidA += (s.lidT - s.lidA) * Math.min(1, dtReal * 4); s.lid.rotation.x = s.lidA;
     const psi = s.g.rotation.y, fx = Math.sin(psi), fz = Math.cos(psi);
@@ -2172,7 +2191,7 @@ function stepStudents(dtReal, now) {
       const p = seatPts(s); const dfx = Math.sin(p.psi), dfz = Math.cos(p.psi);
       s.lap.visible = !(s.where === 'toSeat' && s.path) && !(s.where === 'leaving'); s.lap.position.set(p.c.x + dfx * .44, .755, p.c.z + dfz * .44); s.lap.rotation.y = p.psi;
     } else if (s.lapMode === 'lap' && !s.path) {
-      s.lap.visible = true; s.lap.position.set(s.g.position.x + fx * .3, s.y + .2, s.g.position.z + fz * .3); s.lap.rotation.y = psi;
+      const ed = s.poseT === 'edge'; s.lap.visible = !(s.seqEnd && now < s.seqEnd); s.lap.position.set(s.g.position.x + fx * (ed ? .24 : .3), s.y + (ed ? .56 : .2), s.g.position.z + fz * (ed ? .24 : .3)); s.lap.rotation.y = psi;
     } else s.lap.visible = false;
   });
 }
@@ -2279,8 +2298,8 @@ function bindPick() {
   canvas.addEventListener('pointerup', e => {
     if (!down || walk) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); if (moved > 6 || performance.now() - down.t > 500) return;
     const r = canvas.getBoundingClientRect(); mv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(mv, camera);
-    if (!toolsG.visible) return;
-    const hit = rc.intersectObject(toolsG, true)[0]; if (!hit) return;
+    const grp = [toolsG, physG].filter(g => g && g.visible); if (!grp.length) return;
+    const hit = rc.intersectObjects(grp, true)[0]; if (!hit) return;
     let o = hit.object; while (o && !o.userData.gadget) o = o.parent; if (o) triggerGadget(o.userData.gadget);
   });
 }
@@ -2296,7 +2315,7 @@ function bindGad(rootEl) { rootEl.querySelectorAll('[data-gad]').forEach(b => b.
 
 /* ---------- 새 기능 초기화 ---------- */
 function initFeatures() {
-  buildDeco(); setupGadgets(); buildStudentAssets();
+  buildDeco(); setupGadgets(); buildPhysical(); buildStudentAssets();
   for (let i = 0; i < NS_MAX; i++) makeStudent(i);
   assignRoles(); buildSeatUI(); buildTimeUI(); bindWalk(); bindPick();
   $('tourBtn').onclick = () => tour ? stopTour() : startTour(); $('tourStop').onclick = stopTour;
@@ -2307,6 +2326,176 @@ function initFeatures() {
   setSeatMode('lecture', true); refreshTags();
   setSim(simTime, true);
 }
+
+
+/* =========================================================
+   피지컬 AI 체험존 : 로보독 군무 + 자율주행 로봇 트랙
+   ========================================================= */
+let physG = null;
+const PHY = { dogs: [], dogT0: performance.now(), car: null, wheels: [], lidar: null, s: 0, v: 0, driving: true, lamps: [], lightT0: performance.now(), lightForce: null, carState: '주행 중' };
+const TRK = { a: 3.7, b: 4.6, R: .42, cz: 2.875 };
+TRK.d = TRK.b - TRK.a; TRK.L = 2 * TRK.d + 2 * Math.PI * TRK.R;
+function trackAt(s) {
+  const { a, b, R, cz, d } = TRK; s = ((s % TRK.L) + TRK.L) % TRK.L;
+  if (s < d) return [a + s, cz - R, 1, 0];
+  s -= d; if (s < Math.PI * R) { const t = s / R; return [b + R * Math.sin(t), cz - R * Math.cos(t), Math.cos(t), Math.sin(t)]; }
+  s -= Math.PI * R; if (s < d) return [b - s, cz + R, -1, 0];
+  s -= d; const t = s / R; return [a - R * Math.sin(t), cz + R * Math.cos(t), -Math.cos(t), -Math.sin(t)];
+}
+const STOP_S = 3.95 - TRK.a - .09;
+function lightState(now) {
+  if (PHY.lightForce) return PHY.lightForce;
+  const t = ((now - PHY.lightT0) / 1000) % 12;
+  return t < 6 ? 'green' : t < 7.5 ? 'yellow' : 'red';
+}
+function buildPhysical() {
+  physG = new THREE.Group(); root.add(physG); physG.visible = curMode === 'exhibit';
+  /* ---- 트랙 매트 (메이커 테이블 동쪽) ---- */
+  const x0 = 3.12, z0 = 2.2, mw = 2.08, mh = 1.35, S = 500;
+  const mat = ctex(mw * S, mh * S, (g) => {
+    g.scale(S, S); g.translate(-x0, -z0);
+    g.fillStyle = '#eef1f4'; g.fillRect(x0, z0, mw, mh);
+    g.strokeStyle = 'rgba(44,73,184,.08)'; g.lineWidth = .004; for (let x = x0; x < x0 + mw; x += .1) { g.beginPath(); g.moveTo(x, z0); g.lineTo(x, z0 + mh); g.stroke(); } for (let z = z0; z < z0 + mh; z += .1) { g.beginPath(); g.moveTo(x0, z); g.lineTo(x0 + mw, z); g.stroke(); }
+    const { a, b, R, cz } = TRK;
+    const loop = () => { g.beginPath(); g.moveTo(a, cz - R); g.lineTo(b, cz - R); g.arc(b, cz, R, -Math.PI / 2, Math.PI / 2); g.lineTo(a, cz + R); g.arc(a, cz, R, Math.PI / 2, Math.PI * 1.5); g.closePath(); };
+    g.fillStyle = '#bfe3c9'; loop(); g.fill();
+    g.strokeStyle = '#3a3f48'; g.lineWidth = .15; loop(); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = .008; g.setLineDash([.035, .03]); loop(); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#ffd34d'; g.lineWidth = .006; [R - .065, R + .065].forEach(rr2 => { g.beginPath(); g.moveTo(a, cz - rr2); g.lineTo(b, cz - rr2); g.arc(b, cz, rr2, -Math.PI / 2, Math.PI / 2); g.lineTo(a, cz + rr2); g.arc(a, cz, rr2, Math.PI / 2, Math.PI * 1.5); g.stroke(); });
+    g.fillStyle = '#ffffff'; for (let i = 0; i < 6; i++) g.fillRect(4.08 + i * .028, cz - R - .07, .016, .14);
+    g.fillRect(3.95, cz - R - .07, .008, .14);
+    g.fillStyle = '#ff5a3c'; g.font = `900 ${.05}px ${FONT}`; g.fillText('START', a + .25, cz + R + .02);
+    g.fillStyle = '#2c49b8'; g.font = `900 ${.055}px ${FONT}`; g.fillText('AI 자율주행 트랙', x0 + .06, z0 + mh - .05);
+    g.fillStyle = 'rgba(21,25,42,.45)'; g.font = `700 ${.032}px ${FONT}`; g.fillText('LINE TRACING · TRAFFIC SIGN · OBSTACLE', x0 + .06, z0 + .06);
+  });
+  PL(mw, mh, stdTex(mat, { roughness: .7 }), x0 + mw / 2, .752, z0 + mh / 2, 0, -Math.PI / 2, physG);
+  // 트랙 가운데 미니 도시
+  const pm = (c) => M(c, { roughness: .5 });
+  [[3.85, 2.72, .1, .16, .1, 0x5b7bff], [4.02, 2.72, .08, .1, .1, 0xffd34d], [4.3, 2.75, .12, .22, .1, 0xff7a5c], [4.5, 3.0, .1, .12, .1, 0x1f9d8f], [3.9, 3.02, .14, .08, .1, 0xe8ecf2]].forEach(([x, z, w, h, d, c]) => B(x - w / 2, .752, z - d / 2, x + w / 2, .752 + h, z + d / 2, pm(c), physG));
+  [[4.2, 3.05], [4.6, 2.72]].forEach(([x, z]) => { CY(x, .752, z, .008, .04, pm(0x7a5a3a), physG, 8); const t = new THREE.Mesh(new THREE.ConeGeometry(.035, .08, 12), pm(0x3f9a52)); t.position.set(x, .83, z); t.castShadow = true; physG.add(t); });
+  [[5.12, 2.6], [5.12, 3.15], [3.2, 3.42]].forEach(([x, z]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(.022, .06, 14), pm(0xff7a1a)); c.position.set(x, .782, z); physG.add(c); B(x - .025, .752, z - .025, x + .025, .757, z + .025, pm(0xff7a1a), physG); });
+  // 신호등
+  const tl = new THREE.Group(); tl.position.set(3.93, .752, TRK.cz - TRK.R - .13); physG.add(tl);
+  CY(0, 0, 0, .006, .17, pm(0x5a5f68), tl, 8); B(-.022, .16, -.016, .022, .27, .016, pm(0x22252b), tl);
+  PHY.lamps = [['red', 0xff3b30, .245], ['yellow', 0xffc21a, .215], ['green', 0x2fe07a, .185]].map(([k, c, y]) => { const m = new THREE.MeshStandardMaterial({ color: 0x333333, emissive: c, emissiveIntensity: 0 }); const l = new THREE.Mesh(new THREE.SphereGeometry(.011, 12, 10), m); l.position.set(0, y, .017); tl.add(l); return { k, m }; });
+  tl.userData.gadget = 'light';
+  // 자율주행 로봇카
+  const car = new THREE.Group(); physG.add(car); car.userData.gadget = 'car'; PHY.car = car;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(.1, .045, .16, 3, .014), M(0xf4f6f8, { roughness: .35 })); body.position.y = .045; body.castShadow = true; car.add(body);
+  const deck = new THREE.Mesh(new RoundedBoxGeometry(.085, .02, .11, 2, .008), M(0x1f9d8f, { roughness: .4 })); deck.position.set(0, .075, -.01); car.add(deck);
+  B(-.012, .085, .045, .012, .12, .06, M(0x22252b), car); const lens = new THREE.Mesh(new THREE.SphereGeometry(.009, 10, 8), M(0x0b0c10, { roughness: .05, metalness: .6 })); lens.position.set(0, .108, .062); car.add(lens);
+  const ld = new THREE.Group(); ld.position.set(0, .085, -.02); car.add(ld); CY(0, 0, 0, .018, .016, M(0x2a2d33), ld, 18); const ldTop = CY(0, .016, 0, .014, .012, M(0x3ff0ff, { emissive: 0x1aa6b8, emissiveIntensity: .8 }), ld, 18); B(.008, .018, -.004, .016, .026, .004, M(0xffffff), ld); PHY.lidar = ld;
+  [[-1, .082], [1, .082]].forEach(([s, z]) => { const h = new THREE.Mesh(new THREE.SphereGeometry(.008, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6c0, emissiveIntensity: 1.4 })); h.position.set(s * .03, .05, z); car.add(h); });
+  [[-1], [1]].forEach(([s]) => B(s * .03 - .008, .045, -.083, s * .03 + .008, .055, -.079, new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff2a1a, emissiveIntensity: 1 }), car));
+  PHY.wheels = [];
+  [[-1, .05], [1, .05], [-1, -.05], [1, -.05]].forEach(([s, z]) => { const wg = new THREE.Group(); wg.position.set(s * .058, .026, z); car.add(wg); const w = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .02, 18), M(0x1a1b1f, { roughness: .8 })); w.rotation.z = Math.PI / 2; wg.add(w); const hub = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .022, 10), M(0x1f9d8f)); hub.rotation.z = Math.PI / 2; wg.add(hub); PHY.wheels.push(wg); });
+
+  /* ---- 로보독 매트 (바닥) ---- */
+  // 로보독 아레나 매트 (후면 전자칠판과 테이블 사이 바닥)
+  const MX0 = .3, MZ0 = 4.0, MW = 1.65, MH = 2.85, MS = 400;
+  const dm = ctex(MW * MS, MH * MS, (g, w, h) => {
+    const r2 = rnd(71);
+    g.fillStyle = '#f7f5f0'; rr(g, 0, 0, w, h, 46); g.fill();
+    // 육각 타일 패턴
+    const hx = 34, hy = hx * Math.sqrt(3) / 2;
+    for (let row = 0; row * hy < h + hy; row++) for (let col = 0; col * hx * 1.5 < w + hx; col++) {
+      const cx2 = col * hx * 1.5, cy2 = row * hy * 2 + (col % 2 ? hy : 0);
+      g.beginPath(); for (let k = 0; k < 6; k++) { const a2 = k * Math.PI / 3; g.lineTo(cx2 + hx * .92 * Math.cos(a2), cy2 + hx * .92 * Math.sin(a2)); } g.closePath();
+      const rv = r2(); g.fillStyle = rv < .06 ? 'rgba(31,157,143,.22)' : rv < .1 ? 'rgba(255,90,60,.18)' : rv < .13 ? 'rgba(212,161,42,.25)' : 'rgba(44,73,184,.035)'; g.fill();
+      g.strokeStyle = 'rgba(44,73,184,.09)'; g.lineWidth = 2; g.stroke();
+    }
+    // 테두리
+    g.strokeStyle = '#1f9d8f'; g.lineWidth = 14; rr(g, 10, 10, w - 20, h - 20, 40); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4; rr(g, 26, 26, w - 52, h - 52, 30); g.stroke();
+    // 컬러 링 (산책 경로)
+    const ccx = w / 2, ccy = (5.45 - MZ0) * MS, R2 = .45 * MS;
+    ['#2c49b8', '#ff5a3c', '#d4a12a', '#1f9d8f'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); g.arc(ccx, ccy, R2, i * Math.PI / 2 + .08, (i + 1) * Math.PI / 2 - .08); g.stroke(); });
+    g.lineCap = 'butt';
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ccx, ccy, R2 * .55, 0, 7); g.fill(); g.strokeStyle = 'rgba(21,25,42,.12)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#15192a'; g.font = `900 44px ${FONT}`; g.textAlign = 'center'; g.fillText('AI', ccx, ccy + 16);
+    // 발자국
+    const paw = (x, y, a2, c) => { g.save(); g.translate(x, y); g.rotate(a2); g.fillStyle = c; g.beginPath(); g.ellipse(0, 6, 10, 8, 0, 0, 7); g.fill(); [[-11, -6], [-4, -12], [4, -12], [11, -6]].forEach(([px2, py2]) => { g.beginPath(); g.arc(px2, py2, 4, 0, 7); g.fill(); }); g.restore(); };
+    for (let i = 0; i < 6; i++) paw(w * .28 + (i % 2) * 26, h * .9 - i * 40, -.1, 'rgba(255,90,60,.55)');
+    for (let i = 0; i < 6; i++) paw(w * .7 + (i % 2) * 26, h * .2 - i * 34 + 120, .2, 'rgba(31,157,143,.5)');
+    // 타이틀 배지
+    g.fillStyle = '#15192a'; rr(g, w / 2 - 230, 54, 460, 92, 46); g.fill();
+    g.fillStyle = '#ffd27a'; g.font = `900 38px ${FONT}`; g.fillText('ROBODOG ARENA', w / 2, 112);
+    g.fillStyle = '#1f9d8f'; g.font = `800 30px ${FONT}`; g.fillText('피지컬 AI 체험존', w / 2, h - 70);
+    g.fillStyle = 'rgba(21,25,42,.45)'; g.font = `700 20px ${FONT}`; g.fillText('WALK · DANCE · SIT · WAVE', w / 2, h - 38);
+    g.textAlign = 'left';
+  });
+  PL(MW, MH, stdTex(dm, { roughness: .85 }), MX0 + MW / 2, .005, MZ0 + MH / 2, 0, -Math.PI / 2, physG);
+  B(MX0 + .02, 0, MZ0 + .02, MX0 + MW - .02, .004, MZ0 + MH - .02, M(0xd9dde2), physG, false);
+  PHY.dogs = [0xff5a3c, 0x1f9d8f, 0xd4a12a].map((c, i) => makeDog(c, i));
+}
+function makeDog(accent, i) {
+  const g = new THREE.Group(); physG.add(g); g.userData.gadget = 'dogs';
+  const wht = M(0xf6f7f8, { roughness: .35 }), dk = M(0x2a2d33, { roughness: .5 }), ac = M(accent, { roughness: .45 });
+  const body = new THREE.Group(); body.position.y = .145; g.add(body);
+  const ch = new THREE.Mesh(new RoundedBoxGeometry(.11, .07, .22, 3, .025), wht); ch.castShadow = true; body.add(ch);
+  const st = new THREE.Mesh(new RoundedBoxGeometry(.112, .018, .16, 2, .008), ac); st.position.y = .03; body.add(st);
+  const head = new THREE.Group(); head.position.set(0, .045, .125); body.add(head);
+  const hm = new THREE.Mesh(new RoundedBoxGeometry(.1, .085, .075, 3, .025), wht); hm.castShadow = true; head.add(hm);
+  const face = new THREE.Mesh(new RoundedBoxGeometry(.084, .06, .01, 2, .01), M(0x0d1018, { roughness: .1 })); face.position.set(0, -.002, .037); head.add(face);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x5ff6ff });
+  const eyes = [-1, 1].map(s => { const e = new THREE.Mesh(new THREE.CircleGeometry(.014, 20), eyeM); e.position.set(s * .02, .002, .043); head.add(e); return e; });
+  [-1, 1].forEach(s => { const ear = new THREE.Mesh(new THREE.ConeGeometry(.016, .035, 4), ac); ear.position.set(s * .035, .055, -.01); ear.rotation.z = -s * .3; head.add(ear); });
+  const tail = new THREE.Mesh(new THREE.CapsuleGeometry(.008, .04, 3, 6), ac); tail.position.set(0, .03, -.12); tail.rotation.x = -.8; body.add(tail);
+  const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => {
+    const hip = new THREE.Group(); hip.position.set(sx * .052, -.02, sz * .075); body.add(hip);
+    const th = new THREE.Mesh(new RoundedBoxGeometry(.026, .075, .03, 2, .008), dk); th.position.y = -.035; hip.add(th);
+    const kn = new THREE.Group(); kn.position.y = -.07; hip.add(kn);
+    const sh = new THREE.Mesh(new RoundedBoxGeometry(.022, .065, .024, 2, .007), wht); sh.position.y = -.03; kn.add(sh);
+    const ft = new THREE.Mesh(new THREE.SphereGeometry(.014, 10, 8), ac); ft.position.y = -.062; kn.add(ft);
+    return { hip, kn, front: sz > 0, sx };
+  });
+  return { g, body, head, tail, legs, eyes, i, yaw: 0 };
+}
+function stepPhysical(now, dt) {
+  if (!physG || !physG.visible) return;
+  /* 신호등 */
+  const ls = lightState(now);
+  PHY.lamps.forEach(l => l.m.emissiveIntensity = l.k === ls ? 2.4 : 0.05);
+  /* 로봇카 */
+  if (PHY.car) {
+    const s = ((PHY.s % TRK.L) + TRK.L) % TRK.L;
+    const nearStop = s > STOP_S - .22 && s < STOP_S + .005;
+    let target = PHY.driving ? .26 : 0;
+    if (PHY.driving && ls !== 'green' && nearStop) target = 0;
+    PHY.v += (target - PHY.v) * Math.min(1, dt * (target < PHY.v ? 5 : 2));
+    if (PHY.driving && ls !== 'green' && nearStop && s + PHY.v * dt > STOP_S) PHY.v = 0;
+    PHY.s += PHY.v * dt;
+    const [x, z, hx, hz] = trackAt(PHY.s);
+    PHY.car.position.set(x, .752, z); PHY.car.rotation.y = Math.atan2(hx, hz);
+    PHY.wheels.forEach(w => w.rotation.x += PHY.v * dt / .026);
+    PHY.lidar.rotation.y += dt * 9;
+    PHY.carState = !PHY.driving ? '정지' : (PHY.v < .02 && nearStop ? '신호 대기 🚦' : '자율주행 중');
+  }
+  /* 로보독 3대 : 대형 산책 → 군무 → 앉아 손 흔들기 */
+  const T = ((now - PHY.dogT0) / 1000) % 16, t = now / 1000;
+  const cx = 1.125, cz = 5.45, r = .45;
+  PHY.dogs.forEach((d, i) => {
+    const base = i * Math.PI * 2 / 3;
+    const L = (a, b, k) => a + (b - a) * k, k = Math.min(1, dt * 8);
+    let px, pz, yaw, mode;
+    if (T < 8) { const a = base + T / 8 * Math.PI * 2; px = cx + r * Math.cos(a); pz = cz + r * Math.sin(a); yaw = Math.atan2(-Math.sin(a), Math.cos(a)); mode = 'walk'; }
+    else { const a = base; px = cx + r * Math.cos(a); pz = cz + r * Math.sin(a); yaw = Math.PI / 2 + .25; mode = T < 9 ? 'stand' : T < 13 ? 'dance' : T < 15 ? 'wave' : 'stand'; }
+    d.g.position.x = L(d.g.position.x, px, Math.min(1, dt * 10)); d.g.position.z = L(d.g.position.z, pz, Math.min(1, dt * 10));
+    let dy = yaw - d.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); d.yaw += dy * Math.min(1, dt * 6); d.g.rotation.y = d.yaw;
+    let by = .145, bx = 0, bz = 0, hz = 0, hxr = 0;
+    const J = d.legs.map(() => [0, .35]);
+    if (mode === 'walk') { const w = t * 13; d.legs.forEach((l, j) => { const ph = (j === 0 || j === 3) ? 0 : Math.PI; J[j] = [Math.sin(w + ph) * .45, .35 + Math.max(0, Math.cos(w + ph)) * .45]; }); by = .14 + Math.abs(Math.sin(w)) * .006; hz = Math.sin(w * .5) * .06; }
+    if (mode === 'dance') { const w = t * 6.5; bz = Math.sin(w) * .2; by = .14 + Math.abs(Math.sin(w)) * .02; hz = Math.sin(w) * .35; J[0] = [-1.0 * Math.max(0, Math.sin(w * .5)), .3]; J[1] = [-1.0 * Math.max(0, -Math.sin(w * .5)), .3]; }
+    if (mode === 'wave') { bx = -.38; by = .12; J[2] = [-1.1, 2.0]; J[3] = [-1.1, 2.0]; J[1] = [-1.5 + Math.sin(t * 12) * .25, .2]; hxr = -.2; hz = Math.sin(t * 3) * .15; }
+    d.body.position.y = L(d.body.position.y, by, k); d.body.rotation.x = L(d.body.rotation.x, bx, k); d.body.rotation.z = L(d.body.rotation.z, bz, k);
+    d.head.rotation.z = L(d.head.rotation.z, hz, k); d.head.rotation.x = L(d.head.rotation.x, hxr, k);
+    d.legs.forEach((l, j) => { l.hip.rotation.x = L(l.hip.rotation.x, J[j][0], k); l.kn.rotation.x = L(l.kn.rotation.x, l.front ? -J[j][1] * .6 : J[j][1], k); });
+    d.tail.rotation.z = Math.sin(t * (mode === 'dance' || mode === 'wave' ? 16 : 6)) * .5;
+    const blink = (Math.floor(t * 1.3 + i) % 5 === 0) && (t * 1.3 % 1) < .12; d.eyes.forEach(e => e.scale.y = blink ? .15 : (mode === 'dance' || mode === 'wave') ? .7 : 1);
+  });
+}
+const PHY_BTNS = [['dogs', '🐕 로보독 군무'], ['car', '🚗 자율주행 출발·정지'], ['light', '🚦 신호 바꾸기']];
+const phyButtons = () => `<div class="scrlb">피지컬 AI 작동해 보기 <span style="font-weight:600">· 로봇을 직접 눌러도 돼요</span></div><div class="gads">${PHY_BTNS.map(([k, t]) => `<button class="scr" data-gad="${k}">${t}</button>`).join('')}</div>`;
 
 /* ---------- init ---------- */
 (async function init() {
