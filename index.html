@@ -1970,8 +1970,8 @@ const SM = {}, SG = {};
 function buildStudentAssets() {
   Object.assign(SM, {
     navy: M(0x1d2742, { roughness: .75 }), shirt: M(0xf7f7f5, { roughness: .8 }), gray: M(0x5c6068, { roughness: .85 }), skin: M(0xf7d5c1, { roughness: .75 }),
-    tights: M(0x18191d, { roughness: .6 }), shoe: M(0xf4f4f2, { roughness: .5 }), blush: M(0xffa6b4, { roughness: 1 }), eye: M(0x17181c, { roughness: .2 }), mouth: M(0xd0707f, { roughness: .8 }),
-    hair: [M(0x1c1715, { roughness: .6 }), M(0x2c211c, { roughness: .6 }), M(0x3b2b22, { roughness: .6 })],
+    tights: M(0x18191d, { roughness: .6 }), shoe: M(0xf4f4f2, { roughness: .5 }), blush: M(0xffa6b4, { roughness: 1 }), eye: M(0x17181c, { roughness: .2 }), mouth: M(0xc85a6c, { roughness: .8 }), hi: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    hair: [M(0x1c1715, { roughness: .55, side: THREE.DoubleSide }), M(0x2c211c, { roughness: .55, side: THREE.DoubleSide }), M(0x3b2b22, { roughness: .55, side: THREE.DoubleSide })],
   });
   const plaid = ctex(128, 128, (g, w, h) => {
     g.fillStyle = '#b3323b'; g.fillRect(0, 0, w, h);
@@ -1985,8 +1985,12 @@ function buildStudentAssets() {
   SM.tie = new THREE.MeshStandardMaterial({ map: tieT, roughness: .6 });
   const v = new THREE.Shape(); v.moveTo(-.055, .075); v.lineTo(.055, .075); v.lineTo(0, -.05); v.closePath();
   Object.assign(SG, {
-    head: new THREE.SphereGeometry(.17, 24, 18), hair: new THREE.SphereGeometry(.178, 24, 18), bang: new THREE.SphereGeometry(.1, 16, 12),
-    eye: new THREE.SphereGeometry(.019, 10, 8), blush: new THREE.SphereGeometry(.022, 10, 8),
+    head: new THREE.SphereGeometry(.205, 32, 24),
+    hairCap: new THREE.SphereGeometry(.205 * 1.075, 32, 20, 0, Math.PI * 2, 0, 1.78),
+    bangs: [[-1.05, .42, 1.08], [-.62, .46, 1.2], [-.18, .44, 1.12], [.24, .46, 1.22], [.66, .44, 1.1], [1.05, .4, 1.04]].map(([o, w, t]) => new THREE.SphereGeometry(.205 * 1.06, 10, 10, Math.PI / 2 + o - w / 2, w, 0, t)),
+    ahoge: new THREE.TorusGeometry(.04, .01, 6, 14, Math.PI * 1.2),
+    eye: new THREE.SphereGeometry(.03, 16, 12), hi: new THREE.SphereGeometry(.0095, 8, 6), blush: new THREE.SphereGeometry(.026, 12, 8),
+    smile: new THREE.TorusGeometry(.017, .0055, 6, 14, Math.PI),
     torso: new RoundedBoxGeometry(.3, .32, .19, 3, .06), collar: new THREE.ShapeGeometry(v), tie: new THREE.BoxGeometry(.035, .13, .012),
     limbU: new THREE.CapsuleGeometry(.052, .12, 4, 10), limbL: new THREE.CapsuleGeometry(.046, .11, 4, 10), arm: new THREE.CapsuleGeometry(.042, .1, 4, 10),
     hand: new THREE.SphereGeometry(.038, 12, 10), shoe: new RoundedBoxGeometry(.1, .07, .17, 2, .03), pelvis: new RoundedBoxGeometry(.26, .12, .17, 2, .04),
@@ -2020,16 +2024,25 @@ function makeStudent(i) {
     return { sh, el };
   });
   const neck = new THREE.Group(); neck.position.y = .33; spine.add(neck);
-  mk(SG.head, SM.skin, neck, 0, .17, 0, true);
+  // 치비 스타일 머리 (큰 얼굴 · 머리카락 캡 + 앞머리 조각)
+  const HR = .205, HY = .2;
+  const head = new THREE.Group(); head.position.y = HY; neck.add(head);
+  const hd = mk(SG.head, SM.skin, head, 0, 0, 0, true); hd.scale.set(1.04, .96, 1);
+  const fp = (dx, dy, dz, k = 1) => { const v = new THREE.Vector3(dx, dy, dz).normalize().multiplyScalar(HR * k); return [v.x, v.y * .96, v.z]; };
   const hm = SM.hair[Math.floor(r() * 3)];
-  const hair = mk(SG.hair, hm, neck, 0, .205, -.022); hair.scale.set(1.04, .96, 1.03);
-  const bang = mk(SG.bang, hm, neck, 0, .29, .085); bang.scale.set(1.6, .55, .72);
+  const cap = mk(SG.hairCap, hm, head, 0, 0, 0, true); cap.rotation.x = -.62; cap.scale.set(1.04, .98, 1);
+  SG.bangs.forEach((bg, k) => { const b = mk(bg, hm, head, 0, 0, 0); b.scale.set(1.04, .97, 1); });
+  if (!girl) { const ah = mk(SG.ahoge, hm, head, .02, HR * 1.02, -.02); ah.rotation.set(.3, 0, -.5); }
   if (girl) {
-    const lh = mk(SG.longHair, hm, neck, 0, .07, -.085); if (r() < .5) { const p = mk(SG.pony, hm, neck, 0, .2, -.2); p.scale.set(.9, 1.3, .9); lh.scale.set(1, .7, 1); lh.position.y = .13; }
-    [-1, 1].forEach(s => { const lk = mk(SG.pony, hm, neck, s * .15, .09, .03); lk.scale.set(.45, 1.5, .55); });
+    const lh = mk(SG.longHair, hm, head, 0, -.13, -.1); if (r() < .5) { const p = mk(SG.pony, hm, head, 0, .0, -.22); p.scale.set(.9, 1.3, .9); lh.scale.set(1, .7, 1); lh.position.y = -.07; }
+    [-1, 1].forEach(s => { const lk = mk(SG.pony, hm, head, s * .185, -.1, .03); lk.scale.set(.45, 1.5, .55); });
   }
-  [-1, 1].forEach(s => { const e = mk(SG.eye, SM.eye, neck, s * .06, .155, .153); e.scale.set(1, 1.3, .6); const b = mk(SG.blush, SM.blush, neck, s * .102, .105, .136); b.scale.set(1, .55, .4); });
-  const mo = mk(SG.eye, SM.mouth, neck, 0, .088, .163); mo.scale.set(.9, .35, .4);
+  [-1, 1].forEach(s => {
+    const e = mk(SG.eye, SM.eye, head, ...fp(s * .36, -.13, .92, .985)); e.scale.set(1, 1.4, .5); e.lookAt(e.position.clone().multiplyScalar(2));
+    mk(SG.hi, SM.hi, head, ...fp(s * .36 + .05, -.06, .92, 1.03));
+    const b = mk(SG.blush, SM.blush, head, ...fp(s * .62, -.34, .7, .98)); b.scale.set(1.25, .6, .35); b.lookAt(b.position.clone().multiplyScalar(2));
+  });
+  const mo = mk(SG.smile, SM.mouth, head, ...fp(0, -.4, .92, 1.0)); mo.rotation.z = Math.PI;
   // 노트북
   const lap = new THREE.Group(); root.add(lap); lap.visible = false;
   mk(SG.lapBase, SM.lapBody, lap, 0, .0075, 0);
